@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAPPY BURGER</title>
+    <style>
+        :root {
+            --bg-dark: #0D0E11;        
+            --panel-bg: #1A1D24;      
+            --text-gray: #9EA8B6;     
+            --border-color: #2D3440;  
+            
+            --neon-green: #00FF66;    
+            --neon-blue: #00D2FF;     
+            --neon-orange: #FF6B00;   
+            --neon-red: #FF3333;      
+        }
+
+        body {
+            font-family: 'Courier New', Courier, monospace, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-gray);
+            margin: 0;
+            padding: 1rem;
+            box-sizing: border-box;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(0, 255, 102, 0.01) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 255, 102, 0.01) 1px, transparent 1px);
+            background-size: 20px 20px;
+            z-index: -1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            width: 100%;
+            max-width: 650px;
+        }
+
+        h1 { 
+            color: var(--neon-green); 
+            margin: 0;
+            font-size: 1.8rem; 
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 8px rgba(0, 255, 102, 0.4);
+        }
+
+        .alert-container {
+            width: 100%;
+            max-width: 650px;
+            margin-bottom: 1rem;
+        }
+
+        .tabs-system {
+            width: 100%;
+            max-width: 650px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tab-input { display: none; }
+
+        .tabs-nav {
+            display: flex;
+            gap: 2px;
+            margin-bottom: -2px;
+            z-index: 2;
+        }
+
+        .tab-label {
+            flex: 1;
+            padding: 0.7rem 0.1rem;
+            background-color: #111318;
+            border: 2px solid var(--border-color);
+            border-bottom: none;
+            color: var(--text-gray);
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-radius: 4px 4px 0 0;
+        }
+
+        .tab-label:hover { color: #FFFFFF; background-color: #161920; }
+
+        .panel-content {
+            background-color: var(--panel-bg);
+            padding: 2rem;
+            border-radius: 0 0 4px 4px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            border: 2px solid var(--border-color);
+            min-height: 400px;
+            position: relative;
+        }
+
+        .tab-panel { display: none; animation: panelFade 0.3s ease-in-out; }
+
+        #tab1:checked ~ .tabs-nav .label1 { background-color: var(--panel-bg); color: var(--neon-green); border-top: 4px solid var(--neon-green); padding-top: 0.5rem; }
+        #tab4:checked ~ .tabs-nav .label4 { background-color: var(--panel-bg); color: var(--neon-blue); border-top: 4px solid var(--neon-blue); padding-top: 0.5rem; }
+        #tab2:checked ~ .tabs-nav .label2,
+        #tab3:checked ~ .tabs-nav .label3 { background-color: var(--panel-bg); color: var(--neon-orange); border-top: 4px solid var(--neon-orange); padding-top: 0.5rem; }
+        #tab5:checked ~ .tabs-nav .label5 { background-color: var(--panel-bg); color: var(--neon-red); border-top: 4px solid var(--neon-red); padding-top: 0.5rem; }
+
+        #tab1:checked ~ .panel-content #content1,
+        #tab4:checked ~ .panel-content #content4,
+        #tab2:checked ~ .panel-content #content2,
+        #tab3:checked ~ .panel-content #content3,
+        #tab5:checked ~ .panel-content #content5 { display: block; }
+
+        h2 { 
+            font-size: 1.1rem; margin-top: 0; border-bottom: 1px dashed var(--border-color); 
+            padding-bottom: 0.5rem; text-align: left; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1.5rem;
+        }
+
+        #content1 h2 { color: var(--neon-green); }
+        #content4 h2 { color: var(--neon-blue); }
+        #content2 h2, #content3 h2 { color: var(--neon-orange); }
+        #content5 h2 { color: var(--neon-red); }
+
+        .form-group { margin-bottom: 1.2rem; text-align: left; }
+        label { display: block; font-size: 0.75rem; font-weight: bold; margin-bottom: 0.4rem; text-transform: uppercase; }
+
+        #content1 label { color: var(--neon-green); }
+        #content4 label { color: var(--neon-blue); }
+        #content2 label, #content3 label { color: var(--neon-orange); }
+
+        input[type="text"], input[type="number"], input[type="email"] {
+            width: 100%; padding: 0.7rem; background-color: #0F1115; border: 1px solid var(--border-color);
+            border-radius: 2px; font-size: 0.9rem; color: #FFFFFF; font-family: 'Courier New', monospace; box-sizing: border-box;
+        }
+
+        .input-uppercase { text-transform: uppercase; }  
+        .input-capitalize { text-transform: capitalize; } 
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+        #content1 input:focus { border-color: var(--neon-green); outline: none; box-shadow: 0 0 8px rgba(0, 255, 102, 0.2); }
+        #content4 input:focus { border-color: var(--neon-blue); outline: none; box-shadow: 0 0 8px rgba(0, 210, 255, 0.2); }
+        #content2 input:focus, #content3 input:focus { border-color: var(--neon-orange); outline: none; box-shadow: 0 0 8px rgba(255, 107, 0, 0.2); }
+
+        .btn-green {
+            background-color: transparent; color: var(--neon-green); border: 1px solid var(--neon-green); padding: 0.7rem 1.5rem;
+            font-size: 0.9rem; border-radius: 2px; cursor: pointer; font-weight: bold; font-family: 'Courier New', monospace; width: 100%; text-transform: uppercase; letter-spacing: 1px; transition: all 0.2s;
+        }
+        .btn-green:hover { background-color: var(--neon-green); color: var(--bg-dark); box-shadow: 0 0 12px var(--neon-green); }
+
+        .btn-blue {
+            background-color: transparent; color: var(--neon-blue); border: 1px solid var(--neon-blue); padding: 0.7rem 1.5rem;
+            font-size: 0.9rem; border-radius: 2px; cursor: pointer; font-weight: bold; font-family: 'Courier New', monospace; width: 100%; text-transform: uppercase; letter-spacing: 1px; transition: all 0.2s;
+        }
+        .btn-blue:hover { background-color: var(--neon-blue); color: var(--bg-dark); box-shadow: 0 0 12px var(--neon-blue); }
+
+        .btn-orange {
+            background-color: transparent; color: var(--neon-orange); border: 1px solid var(--neon-orange); padding: 0.7rem 1.5rem;
+            font-size: 0.9rem; border-radius: 2px; cursor: pointer; font-weight: bold; font-family: 'Courier New', monospace; width: 100%; text-transform: uppercase; letter-spacing: 1px; transition: all 0.2s;
+        }
+        .btn-orange:hover { background-color: var(--neon-orange); color: var(--bg-dark); box-shadow: 0 0 12px var(--neon-orange); }
+
+        .btn-purge {
+            background-color: transparent; color: var(--neon-red); border: 1px solid var(--neon-red); padding: 0.2rem 0.5rem;
+            font-size: 0.7rem; border-radius: 2px; cursor: pointer; font-family: 'Courier New', monospace; text-transform: uppercase; transition: all 0.2s;
+        }
+        .btn-purge:hover { background-color: var(--neon-red); color: #000; box-shadow: 0 0 8px var(--neon-red); }
+
+        .alert { padding: 0.8rem; border-radius: 2px; font-weight: bold; font-size: 0.85rem; text-align: left; text-transform: uppercase; }
+        .alert-success { background-color: rgba(0, 255, 102, 0.1); color: var(--neon-green); border: 1px solid var(--neon-green); }
+        .alert-danger { background-color: rgba(255, 107, 0, 0.1); color: var(--neon-orange); border: 1px solid var(--neon-orange); }
+
+        /* --- TICKET --- */
+        .ticket-box {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background-color: #0F1115;
+            border: 1px solid var(--border-color);
+            font-family: 'Courier New', monospace;
+            color: #E2E8F0;
+            text-align: left;
+        }
+
+        .ticket-line {
+            display: flex;
+            justify-content: space-between;
+            margin: 0.3rem 0;
+            font-size: 0.85rem;
+        }
+
+        .ticket-divider {
+            border-top: 1px dashed var(--border-color);
+            margin: 0.6rem 0;
+        }
+
+        .ticket-header {
+            text-align: center;
+            font-weight: bold;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        .ticket-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .db-table-container {
+            max-height: 230px; overflow-y: auto; border: 1px solid var(--border-color); background-color: #0F1115; margin-bottom: 1.5rem;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left; }
+        th { background-color: #111318; color: var(--neon-red); padding: 0.5rem; border-bottom: 2px solid var(--border-color); position: sticky; top: 0; z-index: 1; }
+        td { padding: 0.5rem; border-bottom: 1px solid var(--border-color); color: #FFFFFF; vertical-align: middle; }
+        tr:hover td { background-color: rgba(255, 51, 51, 0.05); }
+        h3.db-section-title { font-size: 0.85rem; color: var(--text-gray); margin: 1rem 0 0.4rem 0; text-align: left; letter-spacing: 1px; }
+
+        @keyframes panelFade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>[HAPPY_BURGER]</h1>
+    </header>
+
+    <div class="alert-container">
+        {% if mensaje_exito %}
+            <div class="alert alert-success">{{ mensaje_exito }}</div>
+        {% endif %}
+        {% if mensaje_error %}
+            <div class="alert alert-danger">{{ mensaje_error }}</div>
+        {% endif %}
+    </div>
+
+    <div class="tabs-system">
+        
+        <input type="radio" name="cyber_tabs" id="tab1" class="tab-input" {% if not accion or accion == 'buscar_pedido' %}checked{% endif %}>
+        <input type="radio" name="cyber_tabs" id="tab4" class="tab-input" {% if accion == 'crear_pedido' %}checked{% endif %}>
+        <input type="radio" name="cyber_tabs" id="tab2" class="tab-input" {% if accion == 'agregar_cliente' %}checked{% endif %}>
+        <input type="radio" name="cyber_tabs" id="tab3" class="tab-input" {% if accion == 'agregar_producto' %}checked{% endif %}>
+        <input type="radio" name="cyber_tabs" id="tab5" class="tab-input" {% if accion == 'ver_db' %}checked{% endif %}>
+
+        <div class="tabs-nav">
+            <label for="tab1" class="tab-label label1">01// LOGS</label>
+            <label for="tab4" class="tab-label label4">02// PEDIDO</label>
+            <label for="tab2" class="tab-label label2">03// CLIENTES</label>
+            <label for="tab3" class="tab-label label3">04// ITEMS</label>
+            <label for="tab5" class="tab-label label5">05// DB_VIEW</label>
+        </div>
+
+        <div class="panel-content">
+            
+            <div class="tab-panel" id="content1">
+                <h2>// CONSULTA_DE_LOGS</h2>
+                <form method="POST">
+                    <input type="hidden" name="accion" value="buscar_pedido">
+                    <div class="form-group">
+                        <label>INPUT_BUSQUEDA_ID:</label>
+                        <input type="number" name="id_pedido" placeholder="ID_PEDIDO (EJ. 1)" value="{{ id_buscado }}" required>
+                    </div>
+                    <button type="submit" class="btn-green">EJECUTAR BÚSQUEDA</button>
+                </form>
+
+                {% if buscado %}
+                    {% if pedido %}
+                        <div class="ticket-box" style="border-color: var(--neon-green);">
+                            <div class="ticket-header" style="color: var(--neon-green);">== HAPPY BURGER  ==</div>
+                            <div class="ticket-header">TICKET // PEDIDO #{{ pedido[0] }}</div>
+                            <div class="ticket-divider"></div>
+                            
+                            <div class="ticket-line">
+                                <span>CLIENTE:</span>
+                                <strong>{{ pedido[1] }}</strong>
+                            </div>
+                            
+                            
+                            <div class="ticket-divider"></div>
+                            
+                            {% for item in desglose %}
+                            <div class="ticket-line">
+                                <span>1x {{ item.nombre }}</span>
+                                <span>${{ "%.2f"|format(item.price) if 'price' in item else "%.2f"|format(item.precio) }}</span>
+                            </div>
+                            {% endfor %}
+                            
+                            <div class="ticket-divider"></div>
+                            
+                            <div class="ticket-total" style="color: var(--neon-green);">
+                                <span>TOTAL:</span>
+                                <span>${{ "%.2f"|format(pedido[3]) }}</span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="ticket-box" style="border-color: var(--neon-red); text-align: center;">
+                            <span style="color: var(--neon-red); font-weight: bold;">❌ EXCEPCIÓN: EL PEDIDO #{{ id_buscado }} NO EXISTE EN EL REGISTRO.</span>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <div class="tab-panel" id="content4">
+                <h2>// DESPACHAR_NUEVO_PEDIDO</h2>
+                <form method="POST">
+                    <input type="hidden" name="accion" value="crear_pedido">
+                    <div class="form-group">
+                        <label>INGRESE CLAVE DEL CLIENTE:</label>
+                        <input type="text" name="cliente_clave" class="input-uppercase" required placeholder="C01">
+                    </div>
+                    <div class="form-group">
+                        <label>INGRESE CLAVES DE ITEMS (SEPARADOS POR COMAS):</label>
+                        <input type="text" name="producto_clave" class="input-uppercase" required placeholder="H01, P01, R01">
+                    </div>
+                    <button type="submit" class="btn-blue">PROCESAR PEDIDO Y TICKET</button>
+                </form>
+            </div>
+
+            <div class="tab-panel" id="content2">
+                <h2>// REGISTRO_NUEVO_CLIENTE</h2>
+                <form method="POST">
+                    <input type="hidden" name="accion" value="agregar_cliente">
+                    <div class="form-group">
+                        <label>ID_CLAVE:</label>
+                        <input type="text" name="clave" class="input-uppercase" required placeholder="C01">
+                    </div>
+                    <div class="form-group">
+                        <label>NOMBRE_CLIENTE:</label>
+                        <input type="text" name="nombre" class="input-capitalize" required placeholder="Pepito Pérez">
+                    </div>
+                    <div class="form-group">
+                        <label>DIRECCIÓN:</label>
+                        <input type="text" name="direccion" class="input-capitalize" placeholder="Calle Falsa 123">
+                    </div>
+                    <div class="form-group">
+                        <label>EMAIL:</label>
+                        <input type="email" name="correo" placeholder="net@xxxx.com">
+                    </div>
+                    <div class="form-group">
+                        <label>TELÉFONO:</label>
+                        <input type="text" name="telefono" placeholder="555-555-5555">
+                    </div>
+                    <button type="submit" class="btn-orange">INYECTAR CLIENTE</button>
+                </form>
+            </div>
+
+            <div class="tab-panel" id="content3">
+                <h2>// INVENTARIO_DE_SUMINISTROS</h2>
+                <form method="POST">
+                    <input type="hidden" name="accion" value="agregar_producto">
+                    <div class="form-group">
+                        <label>CLAVE_ITEM:</label>
+                        <input type="text" name="clave_prod" class="input-uppercase" required placeholder="H01">
+                    </div>
+                    <div class="form-group">
+                        <label>DESCRIPCIÓN_PRODUCTO:</label>
+                        <input type="text" name="nombre_prod" class="input-capitalize" required placeholder="Mega Burger">
+                    </div>
+                    <div class="form-group">
+                        <label>PRECIO ($):</label>
+                        <input type="number" step="0.01" name="precio_prod" required placeholder="9.99">
+                    </div>
+                    <button type="submit" class="btn-orange">CARGAR AL MENÚ</button>
+                </form>
+            </div>
+
+            <div class="tab-panel" id="content5">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1.5rem;">
+                    <h2 style="margin: 0; border: none; padding: 0;">// SQLITE_DATABANK</h2>
+                    <form method="POST" style="margin: 0;" onsubmit="return confirm('¿Confirmar purga total y reinicio de la DB? Se borrarán todos los registros actuales.');">
+                        <input type="hidden" name="accion" value="correr_semillero">
+                        <button type="submit" class="btn-purge" style="padding: 0.4rem 0.8rem; font-weight: bold; border-color: var(--neon-orange); color: var(--neon-orange);">
+                            [⚙️ EJECUTAR_SEMILLERO]
+                        </button>
+                    </form>
+                </div>
+                
+                <h3 class="db-section-title" style="color: var(--neon-red);">> TABLA: PEDIDOS_PROCESADOS</h3>
+                <div class="db-table-container" style="border-color: rgba(255, 51, 51, 0.3);">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID_PEDIDO</th>
+                                <th>OPERADOR/CLIENTE</th>
+                                <th>ITEMS</th>
+                                <th>PRECIO_CRÉDITO</th>
+                                <th style="text-align: center;">ACCIONES</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ped in db_pedidos %}
+                            <tr>
+                                <td>#{{ ped[0] }}</td>
+                                <td>{{ ped[1] }}</td>
+                                <td>{{ ped[2] }}</td>
+                                <td style="color: var(--neon-green); font-weight: bold;">${{ "%.2f"|format(ped[3]) }}</td>
+                                <td style="text-align: center;">
+                                    <form method="POST" style="margin:0; display:inline;">
+                                        <input type="hidden" name="accion" value="eliminar_registro">
+                                        <input type="hidden" name="tabla" value="pedido">
+                                        <input type="hidden" name="columna_id" value="pedido">
+                                        <input type="hidden" name="valor_id" value="{{ ped[0] }}">
+                                        <button type="submit" class="btn-purge">PURGAR</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" style="text-align:center; color:var(--neon-red);">[CERO REGISTROS EN PEDIDOS]</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="db-section-title" style="color: var(--neon-red);">> TABLA: DIRECTORIO_CLIENTES</h3>
+                <div class="db-table-container" style="border-color: rgba(255, 51, 51, 0.3);">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>CLAVE</th>
+                                <th>NOMBRE</th>
+                                <th>DIRECCIÓN</th>
+                                <th>EMAIL</th>
+                                <th>TELÉFONO</th>
+                                <th style="text-align: center;">ACCIONES</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cli in db_clientes %}
+                            <tr>
+                                <td style="color: var(--neon-red); font-weight: bold;">{{ cli[0] }}</td>
+                                <td>{{ cli[1] }}</td>
+                                <td>{{ cli[2] }}</td>
+                                <td>{{ cli[3] }}</td>
+                                <td>{{ cli[4] }}</td>
+                                <td style="text-align: center;">
+                                    <form method="POST" style="margin:0; display:inline;">
+                                        <input type="hidden" name="accion" value="eliminar_registro">
+                                        <input type="hidden" name="tabla" value="clientes">
+                                        <input type="hidden" name="columna_id" value="clave">
+                                        <input type="hidden" name="valor_id" value="{{ cli[0] }}">
+                                        <button type="submit" class="btn-purge">PURGAR</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="6" style="text-align:center; color:var(--neon-red);">[CERO REGISTROS EN CLIENTES]</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="db-section-title" style="color: var(--neon-red);">> TABLA: MENÚ_ITEMS</h3>
+                <div class="db-table-container" style="border-color: rgba(255, 51, 51, 0.3);">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>CLAVE</th>
+                                <th>DESCRIPCIÓN</th>
+                                <th>PRECIO</th>
+                                <th style="text-align: center;">ACCIONES</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in db_menu %}
+                            <tr>
+                                <td style="color: var(--neon-red); font-weight: bold;">{{ item[0] }}</td>
+                                <td>{{ item[1] }}</td>
+                                <td style="color: var(--neon-green); font-weight: bold;">${{ "%.2f"|format(item[2]) }}</td>
+                                <td style="text-align: center;">
+                                    <form method="POST" style="margin:0; display:inline;">
+                                        <input type="hidden" name="accion" value="eliminar_registro">
+                                        <input type="hidden" name="tabla" value="menu">
+                                        <input type="hidden" name="columna_id" value="clave">
+                                        <input type="hidden" name="valor_id" value="{{ item[0] }}">
+                                        <button type="submit" class="btn-purge">PURGAR</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="4" style="text-align:center; color:var(--neon-red);">[CERO REGISTROS EN MENÚ]</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

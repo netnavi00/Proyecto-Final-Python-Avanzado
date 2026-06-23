@@ -1,0 +1,75 @@
+# 🍔 HAPPY_BURGER
+
+Sistema de gestión local para la administración de pedidos, directorio de clientes e inventario de suministros de **Happy Burger**. Diseñado con una interfaz temática cyber-industrial, tonos oscuros y acentos neón, para operaciones rápidas desde terminales web.
+
+---
+
+## ⚡ Características Principales
+
+* **Estandarización Automática de Datos:** Filtros que transforman automáticamente los IDs/Claves a mayúsculas (`.upper()`) y capitalizan los nombres de clientes y descripciones de productos (`.title()`) tanto en la interfaz (CSS) como en el servidor (Python) antes de interactuar con la base de datos.
+* **Blindaje Contra Duplicados:** Evita de raíz la duplicación de pedidos o inyección de basura en la DB al presionar **F5** o recargar la página.
+* **Terminal de Base de Datos Integrada (DB_VIEW):** Monitoreo en tiempo real de las tablas de SQLite con funciones integradas de **Purga (DELETE)** directa por fila para mantenimiento del sistema.
+* **Emisión de Recibos Sincronizados (.TXT):** Generación automática de archivos físicos de texto formateados como una impresora real sincronizados de forma estricta con el `ID_PEDIDO` incremental de la base de datos y su respectivo desglose justificado de precios unitarios.
+
+---
+
+## 🛠️ Stack Tecnológico
+
+* **Backend:** Python 3.x, Flask Framework
+* **Base de Datos:** SQLite3
+* **Frontend:** HTML5, CSS3 Nativo
+
+---
+
+## 📁 Estructura del Proyecto
+
+
+├── templates/
+│   └── pedido.html         # Interfaz basada en paneles dinámicos (Tabs)
+├── .gitignore              # Filtro de protección
+├── app.py                  # Servidor web principal y ruteo central de telemetría (Flask)
+├── clientes.py             # Lógica o consultas asociadas a la entidad Clientes
+├── conexion.py             # Módulo encargado de la conexión a SQLite
+├── happy_burger.db         # Base de datos relacional local (SQLite3)
+├── InfoToTest.py           # Script semillerocon data para probar app inmediatamente
+├── main.py                 # Punto de entrada original para ejecuciones experimentales en consola
+├── menu.py                 # Consultas asociadas al catálogo de items
+├── pedido.py               # Módulo encargado del formateo y la escritura de tickets físicos .txt
+├── README.md               # Documentación con información y uso de la app
+├── requirements.txt        # Dependencias del entorno de desarrollo
+└── verificar.py            # Script auxiliar para validación de datos y pruebas de backend
+
+
+## ⚙️ Instalación y Configuración Local
+
+1. Clonar el repositorio e ingresar
+
+    git clone <URL_DE_TU_REPOSITORIO>
+    cd PROYECTOFINAL
+
+2. Instalar las dependencias
+
+    pip install -r requirements.txt
+
+3. Inicializar / Lanzar el Servidor
+
+    python app.py
+
+Una vez encendido, abre tu navegador e ingresa a la dirección local:
+🔗 http://127.0.0.1:5000
+
+
+## 📋 Protocolo de Operación (Uso de los Paneles)
+
+El sistema se divide en 5 terminales lógicas accesibles desde la barra de navegación superior:
+
+01// LOGS: Permite realizar consultas específicas (SELECT) mediante el ID de un pedido para desplegar un recibo en formato de papel térmico, mostrando los ítems alineados a la izquierda y sus precios de menú reales a la derecha.
+
+02// PEDIDO: Módulo de despacho rápido. Introduces la clave del cliente (ej: C01) y uno o varios items separados por comas (ej: H01, P02, R01). El sistema valida que todo exista antes de autorizar e imprimir.
+
+03// CLIENTES: Registro de nuevos clientes. Captura ID, Nombre, Dirección, Email y Teléfono con auto-formateo.
+
+04// ITEMS: Carga de suministros al menú especificando clave, descripción y costo en formato flotante.
+
+05// DB_VIEW: El centro de datos. Muestra el estado actual de las tablas SQLite. Cuenta con botones de PURGAR individuales y el comando maestro [⚙️ EJECUTAR_SEMILLERO] para resembrar la base de datos al instante para probar.
+

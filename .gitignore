@@ -1,0 +1,9 @@
+# Ignorar la base de datos local
+happy_burger.db
+
+# Ignorar los tickets de texto generados
+*.txt
+
+# Ignorar carpetas ocultas de Python
+__pycache__/
+*.pyc
