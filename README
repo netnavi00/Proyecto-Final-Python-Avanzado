@@ -44,7 +44,7 @@ Sistema de gestión local para la administración de pedidos, directorio de clie
 
 1. Clonar el repositorio e ingresar
 
-    git clone <URL_DE_TU_REPOSITORIO>
+    git clone <https://github.com/netnavi00/Proyecto-Final-Python-Avanzado>
     cd PROYECTOFINAL
 
 2. Instalar las dependencias
