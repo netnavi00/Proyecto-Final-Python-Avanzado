@@ -261,7 +261,7 @@
             <label for="tab3" class="tab-label label3">04// ITEMS</label>
             <label for="tab5" class="tab-label label5">05// DB_VIEW</label>
         </div>
-
+<!-- PANEL 1: CONSULTA LOGS (VERDE) -->
         <div class="panel-content">
             
             <div class="tab-panel" id="content1">
@@ -312,6 +312,7 @@
                 {% endif %}
             </div>
 
+<!-- PANEL 2: CREAR PEDIDO (AZUL) -->
             <div class="tab-panel" id="content4">
                 <h2>// DESPACHAR_NUEVO_PEDIDO</h2>
                 <form method="POST">
@@ -321,13 +322,30 @@
                         <input type="text" name="cliente_clave" class="input-uppercase" required placeholder="C01">
                     </div>
                     <div class="form-group">
-                        <label>INGRESE CLAVES DE ITEMS (SEPARADOS POR COMAS):</label>
+                        <label>INGRESE CLAVES DE SUMINISTROS (SEPARADOS POR COMAS):</label>
                         <input type="text" name="producto_clave" class="input-uppercase" required placeholder="H01, P01, R01">
                     </div>
                     <button type="submit" class="btn-blue">PROCESAR PEDIDO Y TICKET</button>
                 </form>
+
+                <!-- NUEVA SECCIÓN: ABORTO / CANCELACIÓN DE PEDIDO -->
+                <div style="margin-top: 3rem; border-top: 1px dashed var(--border-color); padding-top: 1.5rem;">
+                    <h3 style="font-size: 0.85rem; color: var(--neon-orange); margin-bottom: 1rem; letter-spacing: 1px;">> ABORTAR_PEDIDO_ACTIVO</h3>
+                    
+                    <form method="POST" onsubmit="return confirm('¿Confirmar destrucción absoluta de este pedido y su ticket físico?');">
+                        <input type="hidden" name="accion" value="cancelar_pedido">
+                        <div class="form-group">
+                            <label style="color: var(--neon-orange);">INPUT_ID_A_ELIMINAR:</label>
+                            <input type="number" name="id_pedido_cancelar" placeholder="EJ. 5" required style="border-color: rgba(255, 107, 0, 0.4);">
+                        </div>
+                        <button type="submit" class="btn-orange" style="border-color: var(--neon-red); color: var(--neon-red);">
+                            [❌ SOLICITAR_CANCELACIÓN_CRÍTICA]
+                        </button>
+                    </form>
+                </div>
             </div>
 
+<!-- PANEL 3: REGISTRO CLIENTES (NARANJA) -->
             <div class="tab-panel" id="content2">
                 <h2>// REGISTRO_NUEVO_CLIENTE</h2>
                 <form method="POST">
@@ -356,6 +374,8 @@
                 </form>
             </div>
 
+
+<!-- PANEL 4: REGISTRO ITEMS (NARANJA) -->
             <div class="tab-panel" id="content3">
                 <h2>// INVENTARIO_DE_SUMINISTROS</h2>
                 <form method="POST">
@@ -376,6 +396,8 @@
                 </form>
             </div>
 
+
+<!-- PANEL 5: VISTA DB (ROJO) -->
             <div class="tab-panel" id="content5">
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1.5rem;">
                     <h2 style="margin: 0; border: none; padding: 0;">// SQLITE_DATABANK</h2>

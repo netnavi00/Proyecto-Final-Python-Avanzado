@@ -1,13 +1,12 @@
 from flask import Flask, render_template, request, redirect, url_for, session
 import sqlite3
-# --- MODIFICACIÓN: IMPORTE DEL MÓDULO PEDIDO ---
 from pedido import Pedido
 
 app = Flask(__name__)
-# Llave secreta para cifrar las cookies de sesión (necesaria para el flujo PRG y alertas)
+# Llave secreta para cifraDO
 app.secret_key = 'proyecto_final'
 
-# --- MODIFICACIÓN: INSTANCIA DEL CONTROLADOR DE TICKETS FÍSICOS ---
+# ---INSTANCIA DEL CONTROLADOR DE TICKETS FÍSICOS ---
 control_pedidos = Pedido()
 
 DB_NAME = "happy_burger.db"
@@ -42,7 +41,7 @@ def index():
     if request.method == 'POST':
         accion_post = request.form.get('accion')
 
-        # 1. ACCIÓN: BUSCAR PEDIDO (Corrección de desglose con precios reales)
+        # 1. ACCIÓN: BUSCAR PEDIDO (Con RE-IMPRESIÓN automática si el .txt no existe)
         if accion_post == 'buscar_pedido':
             accion = accion_post
             id_buscado = request.form.get('id_pedido', '')
@@ -53,10 +52,14 @@ def index():
                     cursor.execute("SELECT pedido, cliente, producto, precio FROM pedido WHERE pedido = ?", (int(id_buscado),))
                     pedido_datos = cursor.fetchone()
                     
-                    # Generamos el desglose real consultando los precios en el menú
                     if pedido_datos:
-                        # Separamos la cadena "Producto A + Producto B"
-                        lista_nombres = [n.strip() for n in pedido_datos[2].split('+') if n.strip()]
+                        id_real = pedido_datos[0]
+                        cliente_nom = pedido_datos[1]
+                        string_productos = pedido_datos[2]
+                        total_neto = pedido_datos[3]
+
+                        # 1. Generamos el desglose en tiempo real para la pantalla web
+                        lista_nombres = [n.strip() for n in string_productos.split('+') if n.strip()]
                         for nombre_item in lista_nombres:
                             cursor.execute("SELECT precio FROM menu WHERE nombre = ?", (nombre_item,))
                             res_precio = cursor.fetchone()
@@ -65,6 +68,19 @@ def index():
                                 'nombre': nombre_item,
                                 'precio': precio_unitario
                             })
+                        
+                        # 2. VERIFICACIÓN : ¿Existe el archivo .txt físico?
+                        import os
+                        ruta_ticket = os.path.join(os.path.dirname(__file__), f"ticket_pedido_{id_real}.txt")
+                        
+                        if not os.path.exists(ruta_ticket):
+                            # Si fue borrado o no existe, dispara la re-impresión forzada
+                            try:
+                                control_pedidos.crear_pedido(id_real, cliente_nom, string_productos, total_neto)
+                                mensaje_exito = f"// RE_PRINT_SUCCESS: El archivo 'ticket_pedido_{id_real}.txt' no se encontró y fue regenerado."
+                            except Exception as reprint_err:
+                                print(f"Error en re-impresión automática: {reprint_err}")
+
                     conn.close()
                 except Exception as e:
                     mensaje_error = f"Error al consultar la BD: {e}"
@@ -141,7 +157,47 @@ def index():
                 session['accion'] = accion_post
                 return redirect(url_for('index'))
 
-        # 3. ACCIÓN: AGREGAR CLIENTE (Con auto-formateo y PRG)
+        # 2.5 ACCIÓN: CANCELAR PEDIDO (Elimina de la DB y borra el archivo .txt físico)
+        elif accion_post == 'cancelar_pedido':
+            id_cancelar = request.form.get('id_pedido_cancelar', '').strip()
+            if id_cancelar.isdigit():
+                try:
+                    conn = conectar_db()
+                    cursor = conn.cursor()
+                    
+                    # Verificamos si el pedido realmente existe antes de borrar
+                    cursor.execute("SELECT pedido FROM pedido WHERE pedido = ?", (int(id_cancelar),))
+                    existe = cursor.fetchone()
+                    
+                    if existe:
+                        # 1. Eliminar de la Base de Datos
+                        cursor.execute("DELETE FROM pedido WHERE pedido = ?", (int(id_cancelar),))
+                        conn.commit()
+                        conn.close()
+                        
+                        # 2. Intentar borrar el archivo físico .txt si existe en la carpeta
+                        try:
+                            import os
+                            ruta_ticket = os.path.join(os.path.dirname(__file__), f"ticket_pedido_{id_cancelar}.txt")
+                            if os.path.exists(ruta_ticket):
+                                os.remove(ruta_ticket)
+                        except Exception as file_err:
+                            print(f"Advertencia al borrar archivo físico: {file_err}")
+                            
+                        session['mensaje_exito'] = f"// PURGE_SUCCESS: Pedido #{id_cancelar} y su ticket físico han sido destruidos."
+                    else:
+                        conn.close()
+                        session['mensaje_error'] = f"❌ Error: El pedido #{id_cancelar} no existe en el sistema."
+                        
+                except Exception as e:
+                    session['mensaje_error'] = f"Error en transmisión de cancelación: {e}"
+            else:
+                session['mensaje_error'] = "❌ Error: ID de pedido inválido."
+                
+            session['accion'] = 'crear_pedido' # Forza a mantener la pestaña 2 abierta
+            return redirect(url_for('index'))
+
+        # 3. ACCIÓN: AGREGAR CLIENTE (Con auto-formateo)
         elif accion_post == 'agregar_cliente':
             clave = request.form.get('clave').strip().upper()
             nombre = request.form.get('nombre').strip().title()
@@ -163,7 +219,7 @@ def index():
             session['accion'] = accion_post
             return redirect(url_for('index'))
 
-        # 4. ACCIÓN: AGREGAR PRODUCTO (Con precio flotante y PRG)
+        # 4. ACCIÓN: AGREGAR PRODUCTO (Con precio flotante)
         elif accion_post == 'agregar_producto':
             clave = request.form.get('clave_prod').strip().upper()
             nombre = request.form.get('nombre_prod').strip().title()
@@ -203,7 +259,7 @@ def index():
             session['accion'] = 'ver_db' # Forzar que se quede abierto en la pestaña 5
             return redirect(url_for('index'))
 
-        # 6. ACCIÓN: CORRER SEMILLERO DESDE EL FRONTEND (InfoToTest.py)
+        # 6. ACCIÓN: CORRER SEMILLERo
         elif accion_post in ['InfoToTest', 'correr_semillero']:
             try:
                 import InfoToTest
@@ -220,7 +276,7 @@ def index():
             except Exception as e:
                 session['mensaje_error'] = f"❌ Error en inicialización del semillero: {e}"
             
-            session['accion'] = 'ver_db' # Forzar que se quede abierto en la pestaña 5
+            session['accion'] = 'ver_db' 
             return redirect(url_for('index'))
 
     # Extracción de datos en tiempo real para alimentar las tablas del Panel 5
